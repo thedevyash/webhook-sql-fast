@@ -1,0 +1,32 @@
+app:
+  baseUrl: "https://bfhldevapigw.healthrx.co.in"
+  generateWebhookPath: "/hiring/generateWebhook/JAVA"
+  testWebhookPath: "/hiring/testWebhook/JAVA"
+
+  name: "John Doe"
+  regNo: "REG12347"
+  email: "john@example.com"
+
+  finalSql: |-
+    SELECT
+        e.EMP_ID,
+        e.FIRST_NAME,
+        e.LAST_NAME,
+        d.DEPARTMENT_NAME,
+        CASE 
+            WHEN e.DOB IS NULL THEN 0
+            ELSE COUNT(e2.EMP_ID)
+        END AS YOUNGER_EMPLOYEES_COUNT
+    FROM EMPLOYEE e
+    JOIN DEPARTMENT d
+      ON d.DEPARTMENT_ID = e.DEPARTMENT
+    LEFT JOIN EMPLOYEE e2
+      ON e2.DEPARTMENT = e.DEPARTMENT         -- same department
+     AND e2.EMP_ID <> e.EMP_ID                 -- different employee
+     AND e2.DOB IS NOT NULL
+     AND e.DOB IS NOT NULL
+     AND e2.DOB > e.DOB                        -- later DOB = younger
+    GROUP BY
+        e.EMP_ID, e.FIRST_NAME, e.LAST_NAME, d.DEPARTMENT_NAME, e.DOB
+    ORDER BY
+        e.EMP_ID DESC;
